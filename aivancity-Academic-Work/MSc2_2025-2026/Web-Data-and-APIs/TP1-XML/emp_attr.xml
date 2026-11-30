@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<empereurs>
+    <empereur nom="Auguste" prenom="Caius Octavius" naissance="-63" lieu_naissance="Rome" debut_regne="-27" fin_regne="14" cause_mort="vieillesse">
+        <titre>Augustus</titre>
+        <titre>Pontifex maximus</titre>
+        <titre>Pater patriae</titre>
+        <predecesseur nom="Jules César"/>
+        <successeur nom="Tibère"/>
+    </empereur>
+
+    <empereur nom="Tibère" naissance="-42" lieu_naissance="Rome" debut_regne="14" fin_regne="37" age_mort="78" cause_mort="incertaine">
+        <titre>Imperator</titre>
+        <predecesseur nom="Auguste"/>
+        <successeur nom="Caligula"/>
+    </empereur>
+
+    <empereur nom="Caligula" naissance="12" lieu_naissance="Antium" debut_regne="37" fin_regne="41" cause_mort="assassinat">
+        <titre>Pontifex maximus</titre>
+        <titre>Pater patriae</titre>
+        <predecesseur nom="Tibère"/>
+        <successeur nom="Claude"/>
+    </empereur>
+
+    <empereur nom="Claude" naissance="-10" lieu_naissance="Lugdunum" debut_regne="41" fin_regne="54" cause_mort="assassinat (empoisonnement)">
+        <titre>Pontifex maximus</titre>
+        <predecesseur nom="Caligula"/>
+    </empereur>
+</empereurs>
