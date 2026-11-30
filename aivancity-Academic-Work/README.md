@@ -1,11 +1,17 @@
 # aivancity — Academic Work (MSc Data Management, 2024–2026)
 
+<sub>[← Portfolio home](../README.md) · Section 02 of 02 · Previous: [← Early Data Analytics Projects](../Early-Data-Analytics-Projects-2023-2024/)</sub>
+
 Academic record of **Ismail EL KOSTIT** for the MSc Data Management at aivancity School for Technology, Business & Society: MSc 1 (2024–2025) and MSc 2 (2025–2026).
 
 This section contains two things:
 
 - **A complete academic archive.** Every course of both years has a folder, in transcript order in the year indexes. Each recovered student deliverable is filed under its course, simple work included. Where no student work could be recovered, the course folder says so.
 - **Selected academic highlights.** A short list for recruiters, below. It is a subset of the archive, chosen on evidence of substance, completeness and my documented contribution.
+
+**Jump to:** [Year indexes](#year-indexes) · [Selected highlights](#selected-academic-highlights) · [How to read this archive](#how-to-read-this-archive) · [What is not published](#what-is-deliberately-not-published) · [Tools](#tools-across-the-archive)
+
+## Year indexes
 
 | Year | Index |
 |---|---|
@@ -57,3 +63,7 @@ Conventions:
 ## Tools across the archive
 
 Python (pandas, NumPy, scikit-learn, Matplotlib, seaborn, Selenium, Streamlit, PySpark) · R (tidyverse, AER) · SQL (BigQuery) · Power BI (Power Query, DAX) · Looker Studio · Excel (including Office Scripts) · Databricks · Weights & Biases · Docker · XML/XPath.
+
+---
+
+[← Back to portfolio home](../README.md) · [← Previous section: Early Data Analytics Projects](../Early-Data-Analytics-Projects-2023-2024/)

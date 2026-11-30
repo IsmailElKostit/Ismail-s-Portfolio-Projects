@@ -1,5 +1,7 @@
 # aivancity MSc Data Management — MSc 2 · 2025–2026
 
+<sub>[← Portfolio home](../../README.md) · [aivancity Academic Work](../README.md) · Other year: [MSc 1 · 2024–2025](../MSc1_2024-2025/)</sub>
+
 | Course | Professor | Teaching unit | Status |
 |---|---|---|---|
 | [Analyse et transformation des données](./Data-Analysis-and-Transformation/) | Nasreddine Menacer (inferred) | UE1 Analyse de données avancée | 2 deliverable folders |
@@ -16,3 +18,7 @@
 | [Analyse de données financières](./Financial-Data-Analysis/) | Alexandre Kson | UE4 Business & Economics | 1 deliverable folder |
 | [Préparation de certification](./Certification-Preparation/) | — | UE5 Projet & développement personnel | 1 deliverable folder |
 | [Projet de fin d'études (PFE)](./Final-Year-Thesis/) | Guendalina Caldarini (academic tutor) | UE5 Projet & développement personnel | No student work available |
+
+---
+
+[← Back to aivancity Academic Work](../README.md) · [Portfolio home](../../README.md)
