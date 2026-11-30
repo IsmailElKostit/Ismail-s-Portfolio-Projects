@@ -1,0 +1,4 @@
+# Inferred from the code's imports; the original environment and versions were not recorded.
+selenium
+pandas
+matplotlib

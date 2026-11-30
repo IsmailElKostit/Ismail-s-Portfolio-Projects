@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<emp:employes xmlns:emp="http://example.org/employes" xmlns:svc="http://example.org/services">
+
+    <emp:employe numero="1">
+        <emp:nom>Arthur Martin</emp:nom>
+        <svc:nom id="S1" taux="100%">Enseignement</svc:nom>
+    </emp:employe>
+
+    <emp:employe numero="2">
+        <emp:nom>Paul Whirl</emp:nom>
+        <svc:nom id="S1" taux="50%">Enseignement</svc:nom>
+        <svc:nom id="S2" taux="50%">Recherche</svc:nom>
+    </emp:employe>
+
+</emp:employes>

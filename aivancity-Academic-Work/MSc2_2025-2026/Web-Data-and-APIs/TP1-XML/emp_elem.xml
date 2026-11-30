@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE empereurs [
+<!ENTITY pontifex "Pontifex maximus">
+<!ENTITY pater "Pater patriae">
+<!ENTITY imperator "Imperator">
+<!ENTITY augustus "Augustus">
+]>
+<empereurs>
+    <empereur>
+        <nom>Auguste</nom>
+        <prenom>Caius Octavius</prenom>
+        <naissance>
+            <annee>-63</annee>
+            <lieu>Rome</lieu>
+        </naissance>
+        <regne>
+            <debut>-27</debut>
+            <fin>14</fin>
+        </regne>
+        <mort>
+            <cause>vieillesse</cause>
+        </mort>
+        <titres>
+            <titre>&augustus;</titre>
+            <titre>&pontifex;</titre>
+            <titre>&pater;</titre>
+        </titres>
+        <predecesseur>Jules César</predecesseur>
+        <successeur>Tibère</successeur>
+    </empereur>
+
+    <empereur>
+        <nom>Tibère</nom>
+        <naissance>
+            <annee>-42</annee>
+            <lieu>Rome</lieu>
+        </naissance>
+        <mort>
+            <age>78</age>
+            <cause>incertaine</cause>
+        </mort>
+        <regne>
+            <debut>14</debut>
+            <fin>37</fin>
+        </regne>
+        <titres>
+            <titre>&imperator;</titre>
+        </titres>
+        <predecesseur>Auguste</predecesseur>
+        <successeur>Caligula</successeur>
+    </empereur>
+
+    <empereur>
+        <nom>Caligula</nom>
+        <naissance>
+            <annee>12</annee>
+            <lieu>Antium</lieu>
+        </naissance>
+        <mort>
+            <cause>assassinat</cause>
+        </mort>
+        <regne>
+            <debut>37</debut>
+            <fin>41</fin>
+        </regne>
+        <titres>
+            <titre>&pontifex;</titre>
+            <titre>&pater;</titre>
+        </titres>
+        <predecesseur>Tibère</predecesseur>
+        <successeur>Claude</successeur>
+    </empereur>
+
+    <empereur>
+        <nom>Claude</nom>
+        <naissance>
+            <annee>-10</annee>
+            <lieu>Lugdunum</lieu>
+        </naissance>
+        <mort>
+            <cause>assassinat (empoisonnement)</cause>
+        </mort>
+        <regne>
+            <debut>41</debut>
+            <fin>54</fin>
+        </regne>
+        <titres>
+            <titre>&pontifex;</titre>
+        </titres>
+        <predecesseur>Caligula</predecesseur>
+    </empereur>
+</empereurs>

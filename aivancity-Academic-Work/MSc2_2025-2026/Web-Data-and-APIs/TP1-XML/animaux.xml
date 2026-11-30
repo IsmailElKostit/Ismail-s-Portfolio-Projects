@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animaux>
+    <alimentation type="carnivore">
+        <animal nom="renard"/>
+        <animal nom="loup"/>
+    </alimentation>
+    <alimentation type="herbivore">
+        <animal nom="vache"/>
+        <animal nom="cheval"/>
+    </alimentation>
+</animaux>

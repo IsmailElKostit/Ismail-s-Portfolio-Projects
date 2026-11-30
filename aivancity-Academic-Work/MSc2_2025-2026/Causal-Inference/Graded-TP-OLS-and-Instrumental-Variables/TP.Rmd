@@ -1,0 +1,413 @@
+---
+title: "Inférence Causale : TP Noté"
+author: " Ismail EL KOSTIT"
+date: "2025-11-21"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+install.packages('AER')
+library(tidyverse)
+library(AER)
+```
+
+# Exercice 1 :
+
+```{r}
+df <- tibble(read.csv("donnees/online_classroom.csv")) %>% 
+  filter(format_blended==0)
+```
+
+On s'intéresse à l'influence des cours en ligne sur les performances lors d'un examen. Dans le jeu de données `online_classroom.csv` chargé ci-dessus, nous disposons en particulier de:
+
+-   `format_ol` binaire valant 1 si le cours est en ligne et 0 si présentiel.
+-   `falsexam` regroupant les notes des étudiants.
+
+## Question 1
+
+Calculer des statistiques descriptives (moyennes, quartiles, etc...), UNIQUEMENT sur nos deux variables d'intérêt et les afficher. Quelle est l'échelle des notes utilisée par les professeurs ?
+
+> /// Réponse : L'échelle des notes utilisée par les professeurs va de 0 à 100 (puisque le maximum observé dans la variable falsexam est 96.68, proche de 100). ///
+
+```{r}
+# Calculer des statistiques descriptives
+q1_stats <- df %>%
+  dplyr::select(format_ol, falsexam) %>%
+  summary()
+
+q1_stats
+
+```
+
+## Question 2
+
+Afficher la distribution des notes sous forme de densité:
+
+```{r}
+# Afficher la distribution des notes sous forme de densité
+ggplot(df, aes(x = falsexam, fill = as.factor(format_ol))) +
+  geom_density(alpha = 0.6) +
+  labs(
+    title = "Distribution des notes par format de cours",
+    x = "Note à l'examen (falsexam)",
+    y = "Densité",
+    fill = "Format en ligne (1=Oui)"
+  ) +
+  theme_minimal()
+
+```
+
+## Question 3
+
+Calculer manuellement `beta_0` l'ordonnée à l'origine et `beta_1` le coefficient associé au traitement en utilisant les formules vues en cours :
+
+```{r}
+# Calculer manuellement beta_0 et beta_1
+mean_y1 = mean(df$falsexam[df$format_ol == 1]) # Moyenne des traités
+mean_y0 = mean(df$falsexam[df$format_ol == 0]) # Moyenne des contrôles
+beta_1 = mean_y1 - mean_y0
+beta_0 = mean_y0
+cat("beta_0: ", beta_0, "\n")
+cat("beta_1: ", beta_1, "\n")
+```
+
+## Question 5
+
+Calculer les résidus et vérifier qu'ils sont bien non-corrélés avec le traitement: (On pourra arrondir à 0 si notre résultat est inférieur à 10\^(-6))
+
+```{r}
+# Indice utiliser cor()
+# Calculer les résidus et vérifier la non-corrélation
+df$predicted_falsexam <- beta_0 + beta_1 * df$format_ol
+df$residuals <- df$falsexam - df$predicted_falsexam
+correlation = cor(df$residuals, df$format_ol)
+print(paste("Corrélation entre eps et le traitement: ", round(correlation, 10)))
+```
+
+> /// Réponse : La corrélation est de l'ordre de $0$ (exactement $0$ à la 10e décimale, comme le montre le résultat [1] "Corrélation entre eps et le traitement: 0"). Ceci vérifie une propriété fondamentale des MCO : les résidus sont non-corrélés avec la variable explicative, ce qui est attendu par construction de l'estimateur des Moindres Carrés Ordinaires.///
+
+## Question 6
+
+Utiliser une fonction de R pour calculer la régression simple de manière automatique et afficher le résultat de cette régression :
+
+```{r}
+ols = lm(falsexam ~ format_ol, data = df)
+summary(ols)
+```
+
+## Question 7
+
+-   Retrouvez-vous les mêmes coefficients qu'avec la régression manuelle ?
+
+> /// Réponse : Les coefficients obtenus par la méthode manuelle (basée sur la différence de moyennes) sont exactement les mêmes que ceux de la régression automatique (lm).
+Ceci confirme que, pour une variable explicative binaire, l'estimateur des Moindres Carrés Ordinaires (MCO) est bien la différence des moyennes conditionnelles entre le groupe traité et le groupe de contrôle. ///
+
+-   Que peut-on dire de leur significativité (et à quel niveau alpha) ?
+
+> /// Réponse : Le coefficient associé à `format_ol` (β̂1 ≈ –4,912) est statistiquement significatif au niveau α = 1 %.
+- La p-value est d’environ 0,00382, donc inférieure à 0,01.
+- On peut donc rejeter l’hypothèse nulle (H0 : β1 = 0), ce qui signifie que la différence de notes entre les deux formats de cours n’est pas due au hasard.
+- Suivre le cours en ligne a un impact négatif et statistiquement significatif sur la note finale.///
+
+## Question 8
+
+Dans cette étude, le traitement a été assigné de manière aléatoire. Dans quel cadre du cours se place-t-on ? Quel effet le coefficient de `format_ol` mesure-t-il ?
+
+> /// Réponse : Puisque le traitement (`format_ol`) a été assigné de manière aléatoire, cette étude relève du cadre des Essais Randomisés Contrôlés (RCT).
+Dans ce contexte, la condition d’Ignorabilité est satisfaite, ce qui élimine le biais de sélection. Ainsi, le coefficient de `format_ol` (β̂1) mesure directement l’Effet Causal Moyen (ATE), noté δ, du format de cours en ligne sur la note à l’examen.///
+
+## Question 9
+
+Conclure en quelques mots quant à l'efficacité du traitement.
+
+> /// Réponse : Le traitement (cours en ligne) a un effet causal négatif d’environ –4,91 points sur la note d’examen.
+Cet effet est statistiquement très significatif (p ≈ 0,00382, donc p < 1 %).
+En conclusion, le format de cours en ligne est moins efficace que le format présentiel pour maximiser la performance à l’examen. ///
+
+# Exercice 2 :
+
+```{r}
+df_hospital <- tibble(read.csv("donnees/hospital_treatment.csv"))
+```
+
+Nous considérons une étude médicale sur un traitement menée à l'intérieur de deux hôpitaux. Nous disposons des variables:
+
+-   `days` : le nombre de jours pour être guéri;
+-   `treatment` : 1 si l'on a pris le traitement, 0 sinon;
+-   `hospital` : 1 ou 0 afin de caractériser l'hôpital;
+-   `severity`: la gravité de la maladie.
+
+## Question 10
+
+Effectuer la régression simple de `days` sur le traitement et afficher le résultat du modèle. L'effet estimé du traitement vous paraît-il pertinent ?
+
+```{r}
+# Régression simple de days sur treatment
+ols1 = lm(days ~ treatment, data = df_hospital)
+summary(ols1)
+```
+> /// Réponse : Le coefficient du treatment est ≈ +14,153 et est statistiquement très significatif (p < 0,001).
+L'effet estimé ne paraît pas pertinent (il est contre-intuitif), car il suggère que prendre le traitement augmente le temps de guérison de 14,15 jours. Ceci est un signe clair de biais de sélection (ou de variable omise) : les individus recevant le traitement sont probablement ceux ayant la maladie la plus grave, ce qui fausse l'estimation de l'effet causal. ///
+
+## Question 11
+
+On va venir ajouter `severity` comme variable de contrôle. L'effet estimé du traitement vous paraît-il pertinent ?
+
+```{r}
+# Ajouter severity comme variable de contrôle
+ols2 = lm(days ~ treatment + severity, data = df_hospital)
+summary(ols2)
+```
+
+> /// Réponse : Le coefficient du traitement est d’environ –7,591 et il est statistiquement très significatif (p ≈ 0,00127, donc p < 0,01).
+Oui, l’effet estimé semble cohérent. Le signe est maintenant négatif, ce qui indique que le traitement réduit le temps de guérison d’environ 7,59 jours.
+L’inclusion de la variable severity (une variable de confusion) a permis de corriger le biais de variable omise qui affectait l’estimation à la Question 10. En effet, severity était positivement corrélée à la fois avec la probabilité de recevoir le traitement et avec la durée de guérison, ce qui masquait l’effet réellement bénéfique du traitement.///
+
+## Question 12
+
+On va venir ajouter `severity` et `hospital` comme variables de contrôle. L'effet estimé du traitement vous paraît-il pertinent ? Commenter la significativité.
+
+```{r}
+# Ajouter severity et hospital comme variables de contrôle
+ols3 = lm(days ~ treatment + severity + hospital, data = df_hospital)
+summary(ols3)
+```
+
+> /// Réponse : Le coefficient du traitement est d’environ –5,0945.
+L’effet estimé ne semble plus pertinent (ou du moins, non concluant), car il n’est plus statistiquement significatif.
+Significativité : la p-value associée au traitement est d’environ 0,149. Comme p > 0,10 (10 %), le coefficient est non significatif. Nous ne pouvons donc pas rejeter l’hypothèse nulle H0 : β_treatment = 0.
+Rôle de l’hôpital : l’inclusion de la variable hospital (une variable de confusion importante) a éliminé la corrélation endogène liée au traitement. Une fois ce biais retiré, l’effet isolé du traitement n’est plus statistiquement différent de zéro.///
+
+## Question 13
+
+Pour chaque hôpital, compter le nombre de patients dans le groupe des traités et le nombre de patients dans le groupe de contrôle, qu'observez-vous ?
+
+```{r}
+# Indice: utiliser group_by() et summarise()
+# n() permet de compter le nombre d'individus
+
+# Compter le nombre de patients
+df_hospital %>%
+  group_by(hospital, treatment) %>%
+  summarise(n = n())
+
+
+```
+
+> /// Réponse : Les données montrent une forte concentration et un déséquilibre marqué dans l’assignation du traitement.
+Hôpital 0 : a principalement servi de groupe contrôle (n = 27), avec très peu de patients traités (n = 2).
+Hôpital 1 : a principalement servi de groupe traité (n = 48), avec très peu de patients contrôles (n = 3).
+Cela révèle une endogénéité et un biais de sélection majeurs : l’assignation au traitement est fortement corrélée à l’hôpital et n’est donc pas aléatoire. L’effet du “traitement” est ainsi confondu avec l’effet “hôpital”, comme observé à la Question 12. ///
+
+## Question 14
+
+Il semblerait qu'il y ait un lien très fort entre l'hôpital et le traitement, vérifions cela en faisant des régressions étapes par étapes :
+
+1.  Régresser `treatment` sur `hospital` et le contrôle `severity`.
+2.  Régresser `days` sur `hospital` et le contrôle `severity`.
+3.  Régresser les résidus du second modèle sur les résidus du premier.
+
+Afficher les résultats. Retrouvez-vous les mêmes résultats qu'à la question 12 ?
+
+```{r}
+# 1. Premier modèle
+model_treatment = lm(treatment ~ hospital + severity, data = df_hospital)
+
+# 2. Second modèle
+model_days = lm(days ~ hospital + severity, data = df_hospital)
+
+# On extrait les résidus des deux modèles
+residus <- data.frame(
+  res_days = residuals(model_days),
+  res_treatment = residuals(model_treatment)
+)
+
+model_residus = lm(res_days ~ res_treatment, data = residus)
+
+# Affichage
+summary(model_residus)$coefficients
+```
+
+> /// Réponse : Le coefficient de la variable résiduelle `res_treatment` est d’environ –5,0945.
+Oui, nous retrouvons exactement le même coefficient que pour la variable `treatment` dans la régression multiple de la Question 12 (modèle ols3).
+Cette approche, appelée régression des effets partielsn montre que le coefficient d’une variable (β̂_D) dans une régression multiple est équivalent à :
+1. La régression de la partie de Y qui n’est pas expliquée par les variables de contrôle (c’est-à-dire les résidus de Y sur les contrôles),  
+2. Sur la partie de la variable d’intérêt D qui n’est pas expliquée par ces mêmes contrôles (les résidus de D sur les contrôles).
+Ce procédé permet d’isoler l’effet propre du traitement en retirant l’influence linéaire des variables de confusion. ///
+
+## Question 15
+
+Comparer les variances entre `treatment` et les résidus du premier modèle `res_treatment`. Que peut-on dire de l'endogénéité de `hospital` ? Pourquoi l'inclusion de `hospital` cause une perte de significativité de l'effet du traitement ?
+
+```{r}
+# Comparer les variances
+treatment_variance = var(df_hospital$treatment)
+cat("Variance de treatment:", treatment_variance, "\n")
+
+treatment_residual_variance = var(residuals(model_treatment))
+cat("Variance de res_treatment:", treatment_residual_variance, "\n")
+```
+
+> /// Réponse : 
+1. Comparaison des variances et endogénéité
+La variance totale de la variable treatment est Var(treatment) ≈ 0,237.
+La variance des résidus, Var(res_treatment) ≈ 0,058, correspond à la part de la variance du traitement qui n’est pas expliquée par les variables de contrôle (hospital et severity).
+Comme 0,058 << 0,237, cela montre que les variables de contrôle — principalement hospital — expliquent une très grande partie (environ 1 - (0,058 / 0,237) ≈ 75 %) de la variation de l’assignation au traitement.
+L’hôpital constitue donc une source majeure d’endogénéité et de biais de sélection, puisqu’il détermine presque entièrement qui reçoit le traitement.
+2. Perte de significativité
+L’inclusion de la variable hospital provoque une perte de significativité car :
+- **Absorption de la variation endogène :** l’hôpital captait la corrélation endogène et trompeuse (le biais) entre treatment et days. Lorsque hospital est ajouté au modèle, il retire cette variation endogène du traitement.
+- **Faible variation résiduelle :** dans le modèle ols3, l’effet du traitement est estimé uniquement à partir de la variation restante (res_treatment). Cette variation résiduelle est très faible (variance très réduite), ce qui empêche le coefficient d’être statistiquement significatif.
+Ainsi, une fois que l’effet de l’hôpital est retiré, l’effet causal propre du traitement n’est pas suffisamment fort pour être détecté. ///
+
+# Exercice 3 :
+
+```{r}
+df <- tibble(read.csv("donnees/ak91.csv"))
+```
+
+On s'intéresse à l'effet du niveau d'éducation sur le salaire. Nous regardons dans notre jeu de données;
+
+-   `log_wage`: Le log du salaire d'un individu (Y);
+-   `years_of_schooling`: Le nombre d'années d'études (D);
+-   `quarter_of_birth`: le trimestre de naissance (Z).
+
+Nous utiliserons `quarter_of_birth` comme instrument affectant `years_of_schooling`.
+
+## Question 16
+
+Pourquoi avons nous besoin d'un instrument ? Donner un exemple d'une variable (mesurable ou non) qui viendrait influencer à la fois D et Y ? La condition d'exogénéité Z -\> D -\> Y vous semble-t-elle vérifiée ?
+
+> /// Réponse : 
+1. Pourquoi avons-nous besoin d’un instrument ?
+Nous avons besoin d’un instrument parce que la variable de traitement, years_of_schooling (D), est endogène.  
+L’estimation MCO (Moindres Carrés Ordinaires) serait biaisée en raison de la corrélation entre D et le terme d’erreur (ε).  
+Ce problème provient principalement de variables omises qui influencent à la fois l’éducation et le salaire.
+2. Exemple de variable omise influençant D et Y
+Un exemple classique de variable non mesurable affectant à la fois D et Y est la « capacité » ou « habileté individuelle ».  
+Les personnes ayant une capacité plus élevée ont tendance à accumuler davantage d’années d’études (D) et à recevoir des salaires plus élevés (Y), indépendamment de leur niveau d’éducation.  
+Si cette variable est omise, l’estimation MCO attribue à tort l’effet de la capacité à l’éducation, ce qui gonfle le coefficient estimé.
+3. Condition d’exogénéité (Z → D → Y)
+La condition d’exogénéité pour l’instrument Z (quarter_of_birth) exige que Z influence le salaire (Y) uniquement par l’intermédiaire des années d’études (D).  
+Cette hypothèse est plausible mais non testable.  
+On suppose que le trimestre de naissance n’a pas d’effet physiologique ou psychologique direct sur la productivité — et donc sur le salaire — mais qu’il agit comme un instrument en modifiant l’âge d’entrée à l’école et, par conséquent, la quantité minimale d’années d’études. ///
+
+## Question 17
+
+Intéressons-nous maintenant à la condition de pertinence. Examinons tout d'abord graphiquement le lien entre `quarter_of_birth` (Z) et `years_of_schooling` (D). A priori la condition de pertinence vous semble-t-elle vérifiée ?
+
+```{r}
+group_data <- df %>%
+  group_by(year_of_birth, quarter_of_birth) %>%
+  summarise(
+    log_wage = mean(log_wage, na.rm = TRUE),
+    years_of_schooling = mean(years_of_schooling, na.rm = TRUE)
+  ) %>%
+  mutate(time_of_birth = year_of_birth + quarter_of_birth / 4)
+
+ggplot(group_data, aes(x = time_of_birth, y = years_of_schooling)) +
+  geom_line(zorder = -1) +
+  geom_point(aes(color = factor(quarter_of_birth)), size = 5, shape = 15) +
+  geom_text(aes(label = quarter_of_birth), color = "white", size = 3, fontface = "bold") +
+  labs(
+    title = "Years of Education by Quarter of Birth (first stage)",
+    x = "Year of Birth",
+    y = "Years of Schooling",
+    color = "Quarter of Birth"
+  ) +
+  theme_minimal() +
+  scale_color_manual(
+    values = c("1" = "blue", "2" = "red", "3" = "green", "4" = "purple")
+  )
+```
+
+> /// Réponse : La condition de pertinence exige que l’instrument (Z) soit corrélé avec la variable endogène (D).
+La figure montre une relation systématique — souvent en dents de scie — entre le trimestre de naissance (quarter_of_birth) et le nombre moyen d’années d’études.  
+Même si l’amplitude de cette variation est faible (quelques dixièmes d’année), la relation est régulière et non due au hasard.
+Ainsi, la condition de pertinence est a priori satisfaite : l’instrument Z influence bien la variable D. ///
+
+## Question 18
+
+Pour simplifier, on s'intéressera uniquement à `q4` le dernier trimestre de chaque année afin d'avoir une variable binaire. On prendra donc dans la suite Z = `q4` comme instrument.
+
+```{r}
+# On remplace quarter_of_birth par q4
+df = df %>% mutate(q4 = as.factor(ifelse(quarter_of_birth == 4, 1, 0)))
+# On met les contrôles sous forme de variable binaire
+df$year_of_birth = as.factor(df$year_of_birth)
+df$state_of_birth = as.factor(df$state_of_birth)
+```
+
+On va maintenant tester la condition de pertinence. Ecrire ci-dessous la régression de première étape. La condition de pertinence est-elle significativement valide ? On ajoutera en contrôle les variables `state_of_birth` et `year_of_birth`.
+
+```{r}
+first_stage = lm(years_of_schooling ~ q4 + state_of_birth + year_of_birth, data = df)
+summary(first_stage)
+```
+
+> /// Réponse : Régression de première étape
+La régression de première étape est :
+years_of_schooling = β0 + β1 · q4 + γ · Contrôles + ν
+Le coefficient associé à notre instrument q41 est d’environ 0,10086.
+Validité de la condition de pertinence
+Oui, la condition de pertinence est clairement satisfaite.
+- Significativité : le coefficient de q41 est hautement significatif, avec une p-value de 5,46e-15, largement inférieure au seuil α = 1 %.
+- Force de l’instrument : la t-value de 7,816 dépasse largement le seuil de 10 (souvent utilisé pour éviter les instruments faibles), ce qui confirme une forte corrélation entre l’instrument (q4) et la variable endogène (years_of_schooling).
+Conclusion : le trimestre de naissance (Z) est un instrument pertinent pour prédire le niveau d’éducation (D) dans notre échantillon. ///
+
+## Question 19
+
+Faire maintenant la régression de deuxième étape :
+
+```{r}
+
+# Prédiction D_hat (variable instrumentée)
+df$years_of_schooling_hat = predict(first_stage)
+# Régression de deuxième étape
+second_stage = lm(log_wage ~ years_of_schooling_hat + state_of_birth + year_of_birth, data = df)
+summary(second_stage)
+
+```
+
+> /// Réponse : Le coefficient de la variable prédite `years_of_schooling_hat` — qui représente l'effet de l'éducation induit uniquement par l'instrument — est d'environ **0,0853**.  
+Ce coefficient correspond à l'estimation de l'**Effet Causal Moyen Local (LATE)** du rendement de l'éducation sur le salaire (avec `Y` en log).  
+**Significativité statistique :** l'effet est significativement différent de zéro au niveau **α = 1 %** (*p ≈ 0,001495*).  
+**Interprétation :** une année d'étude supplémentaire, induite par le trimestre de naissance chez les *compliers*, se traduit en moyenne par une augmentation du salaire d'environ **8,53 %**. ///
+
+## Question 20
+
+Effectuer l'estimation par 2SLS de manière automatique.
+
+-   Retrouvez-vous le même effet causal moyen ?
+
+-   Les packages utilisent des formules plus robustes aux hétérogénéités dans les données, la variance estimée et la significativité sont-elles les mêmes entre les deux régressions ?
+
+-   Interpréter l'effet moyen d'une année supplémentaire d'éducation sur le salaire.
+
+```{r}
+# Indice utiliser ivreg()
+
+# Estimation par 2SLS automatique
+ivmodel = ivreg(log_wage ~ years_of_schooling + state_of_birth + year_of_birth | q4 + state_of_birth + year_of_birth, data = df)
+summary(ivmodel)
+
+# Pour la comparaison des variances (uniquement pour l'interprétation)
+summary(second_stage)$coefficients
+summary(ivmodel)$coefficients
+
+```
+
+> /// Réponse : 
+1. Retrouve-t-on le même effet causal moyen ?
+Oui, nous retrouvons exactement le même effet causal moyen.  
+Le coefficient de `years_of_schooling` dans le modèle `ivreg` est d'environ **0,085303**, ce qui est identique au coefficient de `years_of_schooling_hat` obtenu par l'approche manuelle de la Question 19.2.
+### Comparaison des variances et de la significativité
+Non, les erreurs standards (variances) et la significativité diffèrent :  
+- **Erreur standard :** l'erreur standard dans le modèle `ivreg` (**0,025546**) est plus petite que celle du modèle manuel (**0,026861**).  
+- **Significativité :** la p-value est plus petite dans `ivreg` (**0,000840**) que dans le modèle manuel (**0,001495**).  
+Raison :** les packages dédiés comme `ivreg` utilisent des formules d’erreurs standards statistiquement plus correctes et robustes que la simple formule MCO utilisée dans l’étape manuelle. L’estimation IV est donc considérée comme plus précise.
+2. Interprétation de l'effet moyen
+Le coefficient (**≈ 0,0853**) représente l'**Effet Causal Moyen Local (LATE)**.  
+Étant donné que le salaire est en log, une année supplémentaire d'éducation (induite par l'instrument) se traduit par une augmentation du salaire d'environ **8,53 %**.  
+Ce rendement de **8,53 %** est l’estimation non biaisée du retour à l’éducation, corrigée de l’endogénéité due à des facteurs comme la “capacité”. Il est supérieur à l’effet que donnerait une simple régression MCO, qui est habituellement biaisée vers zéro. ///

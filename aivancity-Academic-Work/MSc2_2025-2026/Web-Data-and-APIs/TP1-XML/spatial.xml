@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<programmes_spatiaux>
+
+    <pays nom="USA">
+        <programme nom="Mercury" debut="1958" fin="1963" nb_missions_habitees="6">
+            <objectif>Découvrir le vol spatial autour de la Terre</objectif>
+            <mission nom="Mercury 3" date="1961-05-05">
+                <objectif>Premier vol spatial américain</objectif>
+                <astronautes>
+                    <astronaute>Alan Shepard</astronaute>
+                </astronautes>
+            </mission>
+        </programme>
+
+        <programme nom="Gemini" debut="1963" fin="1966" nb_missions="12">
+            <objectif>Maîtriser le vol spatial en orbite autour de la Terre et mettre au point les manœuvres de rendez-vous</objectif>
+            <mission nom="Gemini 8" date="1966-03-16">
+                <objectif>Premier rendez-vous spatial</objectif>
+                <astronautes>
+                    <astronaute>Neil Armstrong</astronaute>
+                    <astronaute>David Scott</astronaute>
+                </astronautes>
+            </mission>
+        </programme>
+
+        <programme nom="Apollo" debut="1961" fin="1975">
+            <objectif>Poser des astronautes sur la Lune et l'explorer</objectif>
+            <mission nom="Apollo 11" date="1969-07-21">
+                <objectif>Premier alunissage</objectif>
+                <astronautes>
+                    <astronaute>Neil Armstrong</astronaute>
+                    <astronaute>Edwin Aldrin</astronaute>
+                    <astronaute>Michael Collins</astronaute>
+                </astronautes>
+            </mission>
+            <mission nom="Apollo 17" date="1972-12-11">
+                <objectif>Dernier alunissage</objectif>
+            </mission>
+        </programme>
+    </pays>
+
+    <pays nom="URSS">
+        <programme nom="Vostok" debut="1961" fin="1963" nb_missions="6">
+            <objectif>Découvrir le vol spatial autour de la Terre</objectif>
+            <mission nom="Vostok 1" date="1961-04-12">
+                <objectif>Premier vol spatial humain</objectif>
+            </mission>
+        </programme>
+
+        <programme nom="Voskhod" debut="1964" fin="1965" nb_missions="2">
+            <objectif>Maîtriser le vol spatial en orbite autour de la Terre</objectif>
+            <mission nom="Voskhod 2" date="1965-03-18">
+                <objectif>Première marche dans l'espace</objectif>
+                <astronautes>
+                    <astronaute>Pavel Beliaïev</astronaute>
+                    <astronaute>Alexei Leonov</astronaute>
+                </astronautes>
+            </mission>
+        </programme>
+
+        <programme nom="Luna" type="sonde_lunaire">
+            <objectif>Exploration de la Lune par sondes non habitées</objectif>
+        </programme>
+
+        <programme nom="Lunokhod" type="rover_lunaire">
+            <objectif>Exploration de la surface lunaire par rover</objectif>
+        </programme>
+    </pays>
+
+</programmes_spatiaux>

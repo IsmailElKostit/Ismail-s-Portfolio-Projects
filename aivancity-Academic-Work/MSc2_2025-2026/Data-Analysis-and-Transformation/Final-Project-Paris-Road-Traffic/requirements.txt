@@ -1,0 +1,8 @@
+# Inferred from the code's imports; the original environment and versions were not recorded.
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+shapely
+requests
